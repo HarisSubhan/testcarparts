@@ -43,6 +43,28 @@ function splitTopLevel(input, separator = ",") {
   return out.map((s) => s.trim()).filter(Boolean);
 }
 
+/** Columns MySQL stores as 0/1: tinyint(1), boolean, bit. */
+function isBooleanColumn(tableName, column) {
+  const info = table(tableName).columns.get(column);
+  if (!info) return false;
+  if (info.type === "boolean" || info.type === "bit") return true;
+  return info.type === "tinyint" && /\(\s*1\s*\)/.test(String(info.columnType || ""));
+}
+
+/**
+ * The browser sends booleans as the words `true` / `false`. MySQL compares
+ * those words against a 0/1 column as the number 0, so `id=eq.true` matched
+ * nothing. Map the words to 1 / 0 for 0/1 columns only; everything else is
+ * passed through untouched.
+ */
+function booleanValue(tableName, column, value) {
+  if (typeof value !== "string") return value;
+  const v = value.trim();
+  if (!/^(true|false)$/i.test(v)) return value;
+  if (!isBooleanColumn(tableName, column)) return value;
+  return /^true$/i.test(v) ? 1 : 0;
+}
+
 /** Turn `col=eq.5` / `col=in.(1,2)` / `col=not.is.null` into SQL + params. */
 function condition(tableName, column, raw) {
   assertColumn(tableName, column);
@@ -74,13 +96,13 @@ function condition(tableName, column, raw) {
     const items = splitTopLevel(list).map((s) => s.replace(/^"|"$/g, ""));
     if (items.length === 0) return { sql: negate ? "1=1" : "1=0", params: [] };
     sql = `${col} ${negate ? "NOT IN" : "IN"} (${items.map(() => "?").join(",")})`;
-    return { sql, params: items };
+    return { sql, params: items.map((s) => booleanValue(tableName, column, s)) };
   }
   if (op in OPERATORS) {
     const v = op === "like" || op === "ilike" ? likeValue(value) : value;
     sql = `${col} ${OPERATORS[op]} ?`;
     if (negate) sql = `NOT (${sql})`;
-    return { sql, params: [v] };
+    return { sql, params: [booleanValue(tableName, column, v)] };
   }
   throw badRequest(`Unsupported operator "${op}"`);
 }
