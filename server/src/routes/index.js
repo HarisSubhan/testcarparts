@@ -1,0 +1,13 @@
+import express from "express";
+import authRoutes from "./auth.routes.js";
+import adminRoutes from "./admin.routes.js";
+import dataRoutes from "./rest.routes.js";
+import actionRoutes from "./rpc.routes.js";
+import healthRoutes from "./health.routes.js";
+const router=express.Router();
+router.use("/health",healthRoutes);
+router.use("/api/v1/auth/admin",adminRoutes);
+router.use("/api/v1/auth",authRoutes);
+router.use("/api/v1/actions",actionRoutes);
+router.use("/api/v1/data",dataRoutes);
+export default router;

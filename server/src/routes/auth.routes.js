@@ -1,0 +1,10 @@
+import express from "express";
+import * as auth from "../controllers/auth.controller.js";
+import { requireAuth } from "../middlewares/require-auth.js";
+const router=express.Router();
+router.post("/login",auth.login);
+router.post("/refresh",auth.refresh);
+router.get("/me",requireAuth,auth.getUser);
+router.put("/me",requireAuth,auth.updateUser);
+router.post("/logout",auth.logout);
+export default router;

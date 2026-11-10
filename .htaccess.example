@@ -1,0 +1,4 @@
+# Only needed if Apache/LiteSpeed sits in front of the Node app and you want it to keep
+# the Authorization header (the app already works without it via X-Access-Token).
+CGIPassAuth On
+SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
