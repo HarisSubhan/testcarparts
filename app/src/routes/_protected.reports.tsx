@@ -320,8 +320,27 @@ function ReportsPage() {
         );
         const margin = salesTotals.revenue ? (salesTotals.profit / salesTotals.revenue) * 100 : 0;
         return {
-          columns: groupColumns,
-          rows: groupToRows(grouped),
+          columns: ["Name", "Qty", "Invoices", "Revenue", "Cost", "Profit", "Margin"],
+          rows: grouped.map((r) => ({
+            id: r.key,
+            cells: [
+              r.label + (r.hint ? ` (${r.hint})` : ""),
+              r.qty,
+              r.invoices,
+              r.revenue,
+              r.cost,
+              r.profit,
+              r.revenue ? `${((r.profit / r.revenue) * 100).toFixed(1)}%` : "0%",
+            ],
+            raw: {
+              name: r.label,
+              qty: r.qty,
+              invoices: r.invoices,
+              revenue: r.revenue,
+              cost: r.cost,
+              profit: r.profit,
+            },
+          })),
           chart: s,
           chartKeys: ["revenue", "cost", "profit"] as ("revenue" | "cost" | "profit")[],
           numericFrom: 1,

@@ -433,6 +433,7 @@ function InvoicesPage() {
                     <TableHead>Item</TableHead>
                     <TableHead className="text-right">Qty</TableHead>
                     <TableHead className="text-right">Rate</TableHead>
+                    <TableHead className="text-right">Disc</TableHead>
                     <TableHead className="text-right">Amount</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -445,6 +446,7 @@ function InvoicesPage() {
                       </TableCell>
                       <TableCell className="num text-right">{it.quantity}</TableCell>
                       <TableCell className="num text-right">{money(it.sale_price)}</TableCell>
+                      <TableCell className="num text-right">{num(it.discount) ? `-${money(it.discount)}` : "—"}</TableCell>
                       <TableCell className="num text-right">{money(it.line_total)}</TableCell>
                     </TableRow>
                   ))}
@@ -511,9 +513,30 @@ function InvoicesPage() {
             <DialogTitle>Receive payment — {payFor?.invoice_no}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
+            {payFor ? (
+              <div className="rounded-lg bg-secondary/60 p-3 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Invoice total</span>
+                  <span className="num font-medium">{money(payFor.total)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Already paid</span>
+                  <span className="num">{money(payFor.paid)}</span>
+                </div>
+                <div className="flex justify-between border-t border-border pt-1.5">
+                  <span className="text-muted-foreground">Remaining due</span>
+                  <span className="num font-semibold text-primary">{money(payFor.due)}</span>
+                </div>
+              </div>
+            ) : null}
             <div className="space-y-2">
               <Label>Amount</Label>
               <Input type="number" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} />
+              {payFor && num(payAmount) > 0 ? (
+                <p className="num text-xs text-muted-foreground">
+                  After this payment: {money(Math.max(num(payFor.due) - num(payAmount), 0))} remaining
+                </p>
+              ) : null}
             </div>
             <div className="space-y-2">
               <Label>Method</Label>

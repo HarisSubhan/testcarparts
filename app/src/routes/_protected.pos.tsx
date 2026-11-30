@@ -14,7 +14,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
-import { ScanBarcode, Minus, Plus, Trash2, ShoppingBag, UserPlus, CarFront, Wrench, Search } from "lucide-react";
+import { ScanBarcode, Minus, Plus, Trash2, ShoppingBag, UserPlus, CarFront, Wrench, Search, Tag } from "lucide-react";
 import { money, num, qty, toISODate } from "@/lib/format";
 import { useSettings } from "@/hooks/use-settings";
 import { QuickCustomerDialog, QuickVehicleDialog } from "@/components/app/quick-create";
@@ -51,6 +51,7 @@ interface Line {
   tax_rate: number;
   quantity: number;
   discount: number;
+  discountMode: "amount" | "percent";
   stock: number;
 }
 
@@ -119,8 +120,12 @@ function PosPage() {
   }, [vehicleSearch, vehicles.data, customers.data]);
 
   const laborTotal = labor.reduce((s, l) => s + Math.max(num(l.amount), 0), 0);
-  const subtotal = lines.reduce((s, l) => s + l.price * l.quantity - l.discount, 0) + laborTotal;
-  const taxTotal = taxEnabled ? lines.reduce((s, l) => s + ((l.price * l.quantity - l.discount) * l.tax_rate) / 100, 0) : 0;
+  const lineDiscount = (l: Line) =>
+    l.discountMode === "percent"
+      ? Math.min(Math.max((num(l.price) * num(l.quantity) * num(l.discount)) / 100, 0), num(l.price) * num(l.quantity))
+      : Math.min(Math.max(num(l.discount), 0), num(l.price) * num(l.quantity));
+  const subtotal = lines.reduce((s, l) => s + l.price * l.quantity - lineDiscount(l), 0) + laborTotal;
+  const taxTotal = taxEnabled ? lines.reduce((s, l) => s + ((l.price * l.quantity - lineDiscount(l)) * l.tax_rate) / 100, 0) : 0;
   const total = Math.max(subtotal - num(discount) + taxTotal, 0);
   const due = Math.max(total - num(paid), 0);
 
@@ -148,6 +153,7 @@ function PosPage() {
           tax_rate: num(p.tax_rate),
           quantity: 1,
           discount: 0,
+          discountMode: "amount",
           stock: num(p.quantity),
         },
       ];
@@ -178,7 +184,7 @@ function PosPage() {
             product_id: l.product_id,
             quantity: l.quantity,
             sale_price: l.price,
-            discount: l.discount,
+            discount: lineDiscount(l),
             tax_rate: l.tax_rate,
           })),
           labor: labor
@@ -263,13 +269,19 @@ function PosPage() {
                 <EmptyState icon={ShoppingBag} title="Cart is empty" description="Tap a product to add it to the bill." />
               ) : (
                 <div className="divide-y divide-border">
-                  {lines.map((l) => (
-                    <div key={l.product_id} className="flex items-center gap-3 px-4 py-3">
+                  {lines.map((l) => {
+                    const ld = lineDiscount(l);
+                    return (
+                    <div key={l.product_id} className="px-4 py-3">
+                      <div className="flex items-center gap-3">
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium">{l.name}</p>
                         <p className="num text-xs text-muted-foreground">
-                          {money(l.price)} × {l.quantity} = {money(l.price * l.quantity - l.discount)}
+                          {money(l.price)} × {l.quantity} = {money(l.price * l.quantity - ld)}
                         </p>
+                        {ld > 0 ? (
+                          <p className="num text-[10px] text-primary">Discount −{money(ld)}</p>
+                        ) : null}
                       </div>
                       <div className="flex items-center gap-1">
                         <Button variant="outline" size="icon" className="size-7" onClick={() => setQuantity(l.product_id, l.quantity - 1)}>
@@ -292,8 +304,44 @@ function PosPage() {
                           <Trash2 className="size-3.5 text-destructive" />
                         </Button>
                       </div>
+                      </div>
+                      <div className="mt-2 flex items-center gap-2 pl-1">
+                        <Tag className="size-3 shrink-0 text-muted-foreground" />
+                        <div className="inline-flex rounded-md border border-border text-[11px]">
+                          <button
+                            type="button"
+                            className={`px-2 py-0.5 transition-colors ${l.discountMode === "amount" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent"}`}
+                            onClick={() => setLines((prev) => prev.map((x) => (x.product_id === l.product_id ? { ...x, discountMode: "amount" } : x)))}
+                          >
+                            Rs
+                          </button>
+                          <button
+                            type="button"
+                            className={`px-2 py-0.5 transition-colors ${l.discountMode === "percent" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent"}`}
+                            onClick={() => setLines((prev) => prev.map((x) => (x.product_id === l.product_id ? { ...x, discountMode: "percent" } : x)))}
+                          >
+                            %
+                          </button>
+                        </div>
+                        <Input
+                          type="number"
+                          min={0}
+                          placeholder="Discount"
+                          className="num h-7 w-24"
+                          value={l.discount || ""}
+                          onChange={(e) =>
+                            setLines((prev) => prev.map((x) => (x.product_id === l.product_id ? { ...x, discount: Math.max(Number(e.target.value) || 0, 0) } : x)))
+                          }
+                        />
+                        {l.discountMode === "percent" ? (
+                          <span className="num text-[11px] text-muted-foreground">
+                            = {money((num(l.price) * num(l.quantity) * num(l.discount)) / 100)}
+                          </span>
+                        ) : null}
+                      </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>

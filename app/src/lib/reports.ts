@@ -208,7 +208,9 @@ export function useReportData() {
         if (!inv || inv.status === "cancelled") continue;
         const p = it.product_id ? prodById.get(it.product_id) : undefined;
         const revenue = num(it.line_total) - num(it.tax_amount);
-        const cost = num(p?.cost_price ?? 0) * num(it.quantity);
+        const baseCost = num(p?.cost_price ?? 0) * num(it.quantity);
+        const discount = num(it.discount);
+        const cost = baseCost + discount;
         lines.push({
           invoiceId: inv.id,
           invoiceNo: inv.invoice_no,
