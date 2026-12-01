@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-B-hcVAMW.js";import{t}from"./simple-crud-DQLC17pm.js";var n=e(),r=()=>(0,n.jsx)(t,{table:`categories`,module:`categories`,title:`Categories`,subtitle:`Group parts by type — engine, brakes, suspension, electrical and more`});export{r as component};

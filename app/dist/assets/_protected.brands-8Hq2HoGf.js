@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-B-hcVAMW.js";import{t}from"./simple-crud-DQLC17pm.js";var n=e(),r=()=>(0,n.jsx)(t,{table:`brands`,module:`brands`,title:`Brands`,subtitle:`Manufacturers and part brands used across your catalogue`});export{r as component};

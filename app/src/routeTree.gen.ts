@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProtectedRouteImport } from './routes/_protected'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as DownloadsRouteImport } from './routes/downloads'
 import { Route as ProtectedAuditRouteImport } from './routes/_protected.audit'
 import { Route as ProtectedBankRouteImport } from './routes/_protected.bank'
 import { Route as ProtectedBrandsRouteImport } from './routes/_protected.brands'
@@ -44,6 +45,11 @@ const ProtectedRoute = ProtectedRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DownloadsRoute = DownloadsRouteImport.update({
+  id: '/downloads',
+  path: '/downloads',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProtectedAuditRoute = ProtectedAuditRouteImport.update({
@@ -145,6 +151,7 @@ const ProtectedVehiclesRoute = ProtectedVehiclesRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/downloads': typeof DownloadsRoute
   '/audit': typeof ProtectedAuditRoute
   '/bank': typeof ProtectedBankRoute
   '/brands': typeof ProtectedBrandsRoute
@@ -168,6 +175,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/downloads': typeof DownloadsRoute
   '/audit': typeof ProtectedAuditRoute
   '/bank': typeof ProtectedBankRoute
   '/brands': typeof ProtectedBrandsRoute
@@ -193,6 +201,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_protected': typeof ProtectedRouteWithChildren
   '/auth': typeof AuthRoute
+  '/downloads': typeof DownloadsRoute
   '/_protected/audit': typeof ProtectedAuditRoute
   '/_protected/bank': typeof ProtectedBankRoute
   '/_protected/brands': typeof ProtectedBrandsRoute
@@ -218,6 +227,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/downloads'
     | '/audit'
     | '/bank'
     | '/brands'
@@ -241,6 +251,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/downloads'
     | '/audit'
     | '/bank'
     | '/brands'
@@ -265,6 +276,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_protected'
     | '/auth'
+    | '/downloads'
     | '/_protected/audit'
     | '/_protected/bank'
     | '/_protected/brands'
@@ -290,6 +302,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ProtectedRoute: typeof ProtectedRouteWithChildren
   AuthRoute: typeof AuthRoute
+  DownloadsRoute: typeof DownloadsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -313,6 +326,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/downloads': {
+      id: '/downloads'
+      path: '/downloads'
+      fullPath: '/downloads'
+      preLoaderRoute: typeof DownloadsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_protected/audit': {
@@ -503,6 +523,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ProtectedRoute: ProtectedRouteWithChildren,
   AuthRoute: AuthRoute,
+  DownloadsRoute: DownloadsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
