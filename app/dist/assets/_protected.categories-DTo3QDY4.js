@@ -1,0 +1,1 @@
+import{i as e}from"./use-auth-CVpwPDg-.js";import{t}from"./simple-crud-D0G_nbQw.js";var n=e(),r=()=>(0,n.jsx)(t,{table:`categories`,module:`categories`,title:`Categories`,subtitle:`Group parts by type — engine, brakes, suspension, electrical and more`});export{r as component};
