@@ -1,1 +1,0 @@
-import{i as e}from"./use-auth-CVpwPDg-.js";import{t}from"./simple-crud-D0G_nbQw.js";var n=e(),r=()=>(0,n.jsx)(t,{table:`brands`,module:`brands`,title:`Brands`,subtitle:`Manufacturers and part brands used across your catalogue`});export{r as component};
